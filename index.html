@@ -1,43 +1,63 @@
 <!doctype html>
-<html lang="hi">
+<html lang="hi-Latn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inspired Fact - Instagram Connect</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Inspired Fact · Instagram Connect</title>
 <style>
-  body{font-family:system-ui,-apple-system,sans-serif;background:#0b1020;color:#eee;max-width:640px;margin:48px auto;padding:0 16px;line-height:1.5}
-  h1{font-size:22px}
-  textarea{width:100%;height:110px;font-size:14px;border-radius:10px;padding:10px;background:#161d33;color:#eee;border:1px solid #334}
-  button{font-size:18px;font-weight:600;padding:14px 20px;border-radius:12px;border:0;background:#4f7cff;color:#fff;width:100%;margin-top:16px}
+body{font:16px/1.6 system-ui,sans-serif;background:#0b1020;color:#eee;max-width:540px;margin:10vh auto;padding:0 20px}
+h1{font-size:23px}input,button{font:inherit;box-sizing:border-box;border-radius:10px;color:white;padding:12px}
+input{width:100%;background:#161d33;border:1px solid #5a6587;margin:8px 0}
+button{border:0;background:#254bd1;margin:8px 4px 0 0;cursor:pointer}#clear{background:#354164}a{color:#adc9ff}
 </style>
 </head>
 <body>
-<h1>Inspired Fact - Instagram Connect</h1>
-<p id="msg">Neeche diya poora code copy karke WhatsApp par bhej do. Bas, tumhara kaam ho gaya.</p>
-<textarea id="out" readonly></textarea>
-<button id="copy">COPY KARO</button>
+<h1>Inspired Fact · Instagram Connect</h1>
+<p id="msg">Apne integration se Instagram connection start karein.</p>
+<div id="result" hidden>
+<label for="out">Private authorization code</label>
+<input id="out" type="password" readonly autocomplete="off" spellcheck="false">
+<button id="copy">Copy code</button><button id="show">Show</button><button id="clear">Clear</button>
+<p role="status" id="status"></p>
+</div>
+<a href="./privacy.html">Privacy notice</a>
 <script>
-var params = new URLSearchParams(location.search);
-var code = params.get('code');
-var err = params.get('error_description') || params.get('error');
-var out = document.getElementById('out');
-if (code) {
-  out.value = code;
-} else if (err) {
-  out.value = 'ERROR: ' + err;
-  document.getElementById('msg').textContent = 'Kuch gadbad hui - yeh error WhatsApp par bhej do:';
-} else {
-  out.value = location.href;
-}
-document.getElementById('copy').onclick = function () {
-  out.focus(); out.select();
-  function done(){ document.getElementById('copy').textContent = 'COPY HO GAYA - ab WhatsApp par paste kar do'; }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(out.value).then(done, function(){ document.execCommand('copy'); done(); });
-  } else {
-    document.execCommand('copy'); done();
+(() => {
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.search);
+  if (location.search || location.hash) history.replaceState(null,'',location.pathname);
+  if (params.has('error') || params.has('error_description')) {
+    $('msg').textContent = 'Connection complete nahi hua. Integration se dobara try karein.';
+    return;
   }
-};
+  if (!params.get('code')) return;
+  $('out').value = params.get('code');
+  params.delete('code');
+  $('result').hidden = false;
+  $('msg').textContent = 'Sirf apne trusted integration mein ye code use karein. Kisi ko chat, email ya screenshot mein share na karein.';
+  $('show').onclick = () => {
+    const masked = $('out').type === 'password';
+    $('out').type = masked ? 'text' : 'password';
+    $('show').textContent = masked ? 'Hide' : 'Show';
+  };
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('out').value);
+      $('status').textContent = 'Code copied. Use karne ke baad clipboard clear karein.';
+    } catch {
+      $('status').textContent = 'Copy unavailable. Private jagah par Show dabakar manually copy karein.';
+    }
+  };
+  const clear = () => {
+    $('out').value = '';
+    $('result').hidden = true;
+    $('msg').textContent = 'Page se code hata diya gaya hai. Agar copy kiya tha, clipboard bhi clear karein.';
+  };
+  $('clear').onclick = clear;
+  window.addEventListener('pagehide',clear);
+})();
 </script>
-</body>
-</html>
+</body></html>
